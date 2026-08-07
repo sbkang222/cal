@@ -164,7 +164,7 @@
 
     .currency-buttons {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
     }
 
@@ -219,6 +219,7 @@
       .display { padding: 25px 21px 22px; }
       .controls { padding: 22px 20px 24px; }
       .calculator { border-radius: 22px; }
+      .currency-buttons { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
@@ -226,7 +227,7 @@
   <main class="shell">
     <div class="brand"><span class="brand-mark" aria-hidden="true">₩</span><span>환율 계산기</span></div>
 
-    <section class="calculator" aria-label="달러, 엔화, 원화 환율 계산기">
+    <section class="calculator" aria-label="달러, 엔화, 위안화, 원화 환율 계산기">
       <div class="display" aria-live="polite">
         <div class="display-top">
           <span class="eyebrow">환산 금액</span>
@@ -258,6 +259,7 @@
           <div class="currency-buttons" id="fromButtons">
             <button class="currency-button active" type="button" data-currency="USD" aria-pressed="true">달러 USD</button>
             <button class="currency-button" type="button" data-currency="JPY" aria-pressed="false">엔화 JPY</button>
+            <button class="currency-button" type="button" data-currency="CNY" aria-pressed="false">위안화 CNY</button>
             <button class="currency-button" type="button" data-currency="KRW" aria-pressed="false">한화 KRW</button>
           </div>
         </div>
@@ -276,6 +278,7 @@
           <div class="currency-buttons" id="toButtons" aria-label="받는 통화 선택">
             <button class="currency-button" type="button" data-currency="USD" aria-pressed="false">달러 USD</button>
             <button class="currency-button" type="button" data-currency="JPY" aria-pressed="false">엔화 JPY</button>
+            <button class="currency-button" type="button" data-currency="CNY" aria-pressed="false">위안화 CNY</button>
             <button class="currency-button active" type="button" data-currency="KRW" aria-pressed="true">한화 KRW</button>
           </div>
         </div>
@@ -289,11 +292,12 @@
     const currencies = {
       USD: { name: '미국 달러', symbol: '$', locale: 'en-US', digits: 2 },
       JPY: { name: '일본 엔', symbol: '¥', locale: 'ja-JP', digits: 0 },
+      CNY: { name: '중국 위안', symbol: '¥', locale: 'zh-CN', digits: 2 },
       KRW: { name: '대한민국 원', symbol: '₩', locale: 'ko-KR', digits: 0 }
     };
 
     // 인터넷 연결이 없을 때 사용하는 참고용 기본 환율 (1 USD 기준)
-    let usdRates = { USD: 1, JPY: 150, KRW: 1380 };
+    let usdRates = { USD: 1, JPY: 150, CNY: 7.2, KRW: 1380 };
     let fromCurrency = 'USD';
     let toCurrency = 'KRW';
 
@@ -385,11 +389,11 @@
 
     async function loadLatestRates() {
       try {
-        const response = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=JPY,KRW');
+        const response = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=JPY,CNY,KRW');
         if (!response.ok) throw new Error('환율 응답 오류');
         const data = await response.json();
-        if (!data.rates?.JPY || !data.rates?.KRW) throw new Error('환율 데이터 오류');
-        usdRates = { USD: 1, JPY: data.rates.JPY, KRW: data.rates.KRW };
+        if (!data.rates?.JPY || !data.rates?.CNY || !data.rates?.KRW) throw new Error('환율 데이터 오류');
+        usdRates = { USD: 1, JPY: data.rates.JPY, CNY: data.rates.CNY, KRW: data.rates.KRW };
         statusTextEl.textContent = '최신 기준 환율';
         rateDateEl.textContent = data.date ? `${data.date} 기준` : '최신 기준';
       } catch (error) {
