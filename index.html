@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1B4F8A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="환율 계산기">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.svg">
   <title>환율 계산기</title>
   <style>
     :root {
@@ -215,6 +222,25 @@
       text-align: center;
     }
 
+    .install-button {
+      display: none;
+      width: 100%;
+      min-height: 52px;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 16px;
+      color: var(--white);
+      background: var(--navy);
+      box-shadow: 0 10px 24px rgba(27,79,138,.20);
+      cursor: pointer;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .install-button.visible { display: block; }
+    .install-button:focus-visible { outline: 3px solid rgba(27,79,138,.25); outline-offset: 2px; }
+
     @media (max-width: 380px) {
       .display { padding: 25px 21px 22px; }
       .controls { padding: 22px 20px 24px; }
@@ -286,6 +312,7 @@
         <p class="note">표시 환율은 참고용이며 실제 송금·환전 시 수수료와 적용 환율에 따라 달라질 수 있습니다.</p>
       </div>
     </section>
+    <button class="install-button" id="installButton" type="button">휴대폰에 앱 설치하기</button>
   </main>
 
   <script>
@@ -405,6 +432,28 @@
 
     render();
     loadLatestRates();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));
+    }
+
+    let installPrompt;
+    const installButton = document.getElementById('installButton');
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.classList.add('visible');
+    });
+
+    installButton.addEventListener('click', async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.classList.remove('visible');
+    });
+
+    window.addEventListener('appinstalled', () => installButton.classList.remove('visible'));
   </script>
 </body>
 </html>
